@@ -1,12 +1,12 @@
 # Messages
 
 Message handles refer to objects in the process-local gateway or REST cache.
-The primary API uses `Discord*` names. The older DCC names remain available;
-see [DCC compatibility](DCC-Compatibility).
+Use the `Discord*` declarations below for new scripts. [DCC compatibility](DCC-Compatibility)
+lists the names used by existing DCC scripts.
 
 > **Documentation note:** This documentation was prepared with assistance from an LLM and manually reviewed. Native signatures and compatibility behavior are generated from the bridge source and legacy include; mistakes can still happen. If you find an error, please open an issue in the repository with the relevant page and suggested correction.
 
-## Primary API
+## Discord* API
 
 ```pawn
 native CacheDiscordChannelMessage(const channel_id[DISCORD_ID_SIZE], const message_id[DISCORD_ID_SIZE], const callback[] = "", const format[] = "", {Float, _}:...);
@@ -33,7 +33,10 @@ parameters use the same contract as the DCC compatibility name.
 Message content follows Discord's 2,000-character limit. Getters return `0`
 when the handle or output address is invalid.
 
-## DCC compatibility signatures
+## Legacy DCC forms
+
+These declarations are for existing DCC scripts. New scripts use the primary
+declarations above.
 
 ```pawn
 native DCC_GetMessageId(DCC_Message:message, dest[DCC_ID_SIZE], max_size = DCC_ID_SIZE);

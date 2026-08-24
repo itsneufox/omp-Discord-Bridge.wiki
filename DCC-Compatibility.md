@@ -18,6 +18,9 @@ Use either compatibility include for existing scripts:
 #include <discord-dcc-compat>
 ```
 
+If that script needs a feature marked `No DCC equivalent`, include
+`<discord-bridge>` as well and call the primary `Discord*` native or callback.
+
 The build also emits `discord-connector.inc` under the old filename, so an
 existing script can keep its include and DCC names while changing the plugin
 binary from `discord-connector` to `discord-bridge`.
@@ -27,16 +30,15 @@ binary from `discord-connector` to `discord-bridge`.
 ## Native name map
 
 The first column is the primary native. The second column is the matching
-drop-in DCC name. Primary-only features are listed separately because there is
-no older DCC contract for them.
+drop-in DCC name. `No DCC equivalent` marks a primary-only feature.
 
 ### Connection and channels
 
-`ConnectDiscordBot`, `IsDiscordConnected`, and
-`FindDiscordConfiguredChannel` are primary-only features.
-
 | Primary native | DCC compatibility name |
 | --- | --- |
+| `ConnectDiscordBot` | No DCC equivalent |
+| `IsDiscordConnected` | No DCC equivalent |
+| `FindDiscordConfiguredChannel` | No DCC equivalent |
 | `FindDiscordChannelByID` | `DCC_FindChannelById` |
 | `FindDiscordChannelByName` | `DCC_FindChannelByName` |
 | `GetDiscordChannelID` | `DCC_GetChannelId` |
@@ -219,5 +221,5 @@ See [Callbacks](Callbacks) for the full signatures. The bridge dispatches both
 the primary `OnDiscord*` callback and its DCC counterpart when both publics
 exist.
 
-`OnDiscordMessageUpdate` is primary-only: the older DCC contract has no
-message-update callback, so there is no invented `DCC_*` alias for it.
+The [Callbacks](Callbacks) table marks `OnDiscordMessageUpdate` as having no
+DCC equivalent.

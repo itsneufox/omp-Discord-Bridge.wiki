@@ -1,12 +1,11 @@
 # Commands and interactions
 
-The primary API exposes command and interaction natives as `Discord*` names.
-The DCC forms remain available as drop-in compatibility for existing Discord
-Connector scripts. See [DCC compatibility](DCC-Compatibility).
+Use the `Discord*` declarations below for new scripts. [DCC compatibility](DCC-Compatibility)
+lists the names used by existing Discord Connector scripts.
 
 > **Documentation note:** This documentation was prepared with assistance from an LLM and manually reviewed. Native signatures and compatibility behavior are generated from the bridge source and legacy include; mistakes can still happen. If you find an error, please open an issue in the repository with the relevant page and suggested correction.
 
-## Primary API
+## Discord* API
 
 ```pawn
 native DiscordCommand:CreateDiscordCommand(const command_name[DISCORD_COMMAND_SIZE], const description[DISCORD_COMMAND_DESCRIPTION_SIZE], const callback[], bool:allow_everyone = true, DiscordGuild:guild = DISCORD_INVALID_GUILD);
@@ -31,7 +30,10 @@ forward MyCommand(DiscordInteraction:interaction, DiscordUser:user);
 The bridge accepts a guild handle for a guild command. Use the invalid guild
 handle for a global command.
 
-## DCC compatibility natives
+## Legacy DCC forms
+
+These names are for existing DCC scripts. New scripts use the primary
+declarations above.
 
 ```pawn
 native DCC_Command:DCC_CreateCommand(const command_name[DCC_COMMAND_SIZE], const description[DCC_COMMAND_DESCRIPTION_SIZE], const callback[], bool:allow_everyone = true, DCC_Guild:guild = DCC_INVALID_GUILD);

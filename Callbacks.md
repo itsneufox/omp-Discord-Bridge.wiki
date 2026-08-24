@@ -1,11 +1,11 @@
 # Callbacks
 
-The primary callback names use `OnDiscord*`. The bridge also calls the
-`DCC_*` compatibility callbacks used by the older plugin.
+Use `OnDiscord*` callbacks in new scripts. The table lists the matching
+`DCC_*` callbacks for existing scripts.
 
 > **Documentation note:** This documentation was prepared with assistance from an LLM and manually reviewed. Native signatures and compatibility behavior are generated from the bridge source and legacy include; mistakes can still happen. If you find an error, please open an issue in the repository with the relevant page and suggested correction.
 
-## Primary callbacks
+## Discord* callbacks
 
 ```pawn
 forward OnDiscordReady();
@@ -47,6 +47,7 @@ row.
 | `OnDiscordChannelUpdate` | `DCC_OnChannelUpdate` |
 | `OnDiscordChannelDelete` | `DCC_OnChannelDelete` |
 | `OnDiscordMessageCreate` | `DCC_OnMessageCreate` |
+| `OnDiscordMessageUpdate` | No DCC equivalent |
 | `OnDiscordMessageDelete` | `DCC_OnMessageDelete` |
 | `OnDiscordMessageReaction` | `DCC_OnMessageReaction` |
 | `OnDiscordUserUpdate` | `DCC_OnUserUpdate` |
@@ -61,8 +62,8 @@ row.
 | `OnDiscordGuildRoleUpdate` | `DCC_OnGuildRoleUpdate` |
 | `OnDiscordGuildRoleDelete` | `DCC_OnGuildRoleDelete` |
 
-`OnDiscordMessageUpdate` has no DCC equivalent. The older contract exposes
-message create and delete callbacks but no message update callback.
+The older contract exposes message create and delete callbacks but no message
+update callback.
 
 `OnDiscordReady` means the initial guild objects have arrived. Large guild
 member enumeration can continue after that callback.

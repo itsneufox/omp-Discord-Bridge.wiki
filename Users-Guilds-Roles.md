@@ -1,12 +1,11 @@
 # Users, guilds, and roles
 
-The primary API uses `Discord*` names for identity lookups and common member
-actions. The DCC signatures preserve the older plugin contract. See [DCC
-compatibility](DCC-Compatibility) for the complete mapping.
+Use the `Discord*` declarations below for new scripts. [DCC compatibility](DCC-Compatibility)
+lists the names used by existing DCC scripts.
 
 > **Documentation note:** This documentation was prepared with assistance from an LLM and manually reviewed. Native signatures and compatibility behavior are generated from the bridge source and legacy include; mistakes can still happen. If you find an error, please open an issue in the repository with the relevant page and suggested correction.
 
-## Primary API
+## Discord* API
 
 ```pawn
 native DiscordUser:FindDiscordUserByID(const user_id[]);
@@ -84,6 +83,11 @@ native CreateDiscordGuildRole(DiscordGuild:guild, const name[], const callback[]
 native DiscordRole:GetDiscordCreatedGuildRole();
 native DeleteDiscordGuildRole(DiscordGuild:guild, DiscordRole:role);
 ```
+
+## Legacy DCC forms
+
+These names are for existing DCC scripts. New scripts use the primary
+declarations above.
 
 ```pawn
 native DCC_GetGuildRole(DCC_Guild:guild, offset, &DCC_Role:role);

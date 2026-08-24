@@ -1,13 +1,11 @@
 # Embeds, emoji, reactions, and bot controls
 
-The primary API exposes `Discord*` names for emoji, reactions, embeds, and bot
-controls. The DCC forms remain available for scripts using the older
-compatibility contract. See [DCC compatibility](DCC-Compatibility) for the
-legacy include and full name map.
+Use the `Discord*` declarations below for new scripts. [DCC compatibility](DCC-Compatibility)
+lists the names used by existing DCC scripts.
 
 > **Documentation note:** This documentation was prepared with assistance from an LLM and manually reviewed. Native signatures and compatibility behavior are generated from the bridge source and legacy include; mistakes can still happen. If you find an error, please open an issue in the repository with the relevant page and suggested correction.
 
-## Primary emoji and reaction names
+## Discord* emoji and reaction names
 
 ```pawn
 native DiscordEmoji:CreateDiscordEmoji(const name[DISCORD_EMOJI_NAME_SIZE], const snowflake[DISCORD_ID_SIZE] = "");
@@ -64,7 +62,10 @@ native SetDiscordEmbedThumbnail(DiscordEmbed:embed, const thumbnail_url[]);
 native SetDiscordEmbedImage(DiscordEmbed:embed, const image_url[]);
 ```
 
-## DCC compatibility bot controls
+## Legacy DCC bot controls
+
+These names are for existing DCC scripts. New scripts use the primary
+declarations above.
 
 ```pawn
 native DCC_BotPresenceStatus:DCC_GetBotPresenceStatus();
@@ -89,7 +90,7 @@ native DCC_EscapeMarkdown(const src[], dest[], max_size = sizeof dest);
 `DCC_CreatePrivateChannel` invokes its callback after Discord creates the DM.
 Use `DCC_GetCreatedPrivateChannel` inside that callback.
 
-## DCC compatibility embeds
+## Legacy DCC embeds
 
 ```pawn
 native DCC_Embed:DCC_CreateEmbed(const title[] = "", const description[] = "", const url[] = "", const timestamp[] = "", color = 0, const footer_text[] = "", const footer_icon_url[] = "", const thumbnail_url[] = "", const image_url[] = "");
@@ -107,6 +108,5 @@ native DCC_SetEmbedThumbnail(DCC_Embed:embed, const thumbnail_url[]);
 native DCC_SetEmbedImage(DCC_Embed:embed, const image_url[]);
 ```
 
-An embed handle is consumed by `DCC_SendChannelEmbedMessage`,
-`DCC_EditMessage`, or `DCC_SendInteractionEmbed`. Delete an embed that you do
-not send.
+Sending or editing consumes an embed handle. Delete an embed that you do not
+send.

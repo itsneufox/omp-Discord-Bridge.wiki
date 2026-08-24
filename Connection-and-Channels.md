@@ -1,12 +1,11 @@
 # Connection and channels
 
-The primary API uses `Discord*` names. The DCC forms keep the older
-`samp-discord-connector` contract available. See [DCC compatibility](DCC-Compatibility)
-for the complete name map.
+Use the `Discord*` declarations below for new scripts. [DCC compatibility](DCC-Compatibility)
+lists the names used by existing `samp-discord-connector` scripts.
 
 > **Documentation note:** This documentation was prepared with assistance from an LLM and manually reviewed. Native signatures and compatibility behavior are generated from the bridge source and legacy include; mistakes can still happen. If you find an error, please open an issue in the repository with the relevant page and suggested correction.
 
-## Primary API
+## Discord* API
 
 ```pawn
 native bool:ConnectDiscordBot(const token[], intents = 131071);
@@ -50,7 +49,10 @@ bridge accepted the work. Discord can complete the request later.
 `SendDiscordChannelMessage` accepts the same callback and format arguments as
 its DCC compatibility name.
 
-## DCC compatibility signatures
+## Legacy DCC forms
+
+These declarations are for existing DCC scripts. New scripts use the primary
+declarations above.
 
 ```pawn
 native DCC_Channel:DCC_FindChannelByName(const channel_name[]);
