@@ -1,7 +1,7 @@
 # Connection and channels
 
-Use the `Discord*` declarations below for new scripts. [DCC compatibility](DCC-Compatibility)
-lists the names used by existing `samp-discord-connector` scripts.
+The `Discord*` declarations appear below. [DCC compatibility](DCC-Compatibility)
+maps them to the names from `samp-discord-connector`.
 
 > **Documentation note:** This documentation was prepared with assistance from an LLM and manually reviewed. Native signatures and compatibility behavior are generated from the bridge source and legacy include; mistakes can still happen. If you find an error, please open an issue in the repository with the relevant page and suggested correction.
 
@@ -51,8 +51,8 @@ its DCC compatibility name.
 
 ## Legacy DCC forms
 
-These declarations are for existing DCC scripts. New scripts use the primary
-declarations above.
+These declarations preserve the older DCC API. The project-facing
+`Discord*` forms appear above.
 
 ```pawn
 native DCC_Channel:DCC_FindChannelByName(const channel_name[]);

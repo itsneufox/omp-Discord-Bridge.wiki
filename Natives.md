@@ -5,21 +5,21 @@ The bridge exposes two naming layers over the same API:
 - `Discord*` is the primary API for new scripts.
 - `DCC_*` keeps the old `samp-discord-connector` source compatible.
 
-New code normally uses `Discord*` names. Existing code can continue using
-`DCC_*` names. A script can use both layers when it needs a primary-only
-feature.
+`Discord*` is the project-facing naming layer. `DCC_*` preserves the
+`samp-discord-connector` API. A script can use both layers when it needs a
+primary-only feature.
 
 > **Documentation note:** This documentation was prepared with assistance from an LLM and manually reviewed. Native signatures and compatibility behavior are generated from the bridge source and legacy include; mistakes can still happen. If you find an error, please open an issue in the repository with the relevant page and suggested correction.
 
 ## Includes
 
-For new scripts:
+Project-facing include:
 
 ```pawn
 #include <discord-bridge>
 ```
 
-For existing DCC scripts:
+Legacy compatibility includes:
 
 ```pawn
 #include <discord-connector>
@@ -27,8 +27,8 @@ For existing DCC scripts:
 #include <discord-dcc-compat>
 ```
 
-If an existing DCC script needs a primary-only native or callback, include
-both headers:
+A script that combines existing DCC calls with a primary-only native or
+callback can include both headers:
 
 ```pawn
 #include <discord-connector>
@@ -44,8 +44,8 @@ binary.
 
 ## Reference pages
 
-Each topic page starts with the primary `Discord*` declarations. Legacy DCC
-declarations appear only in sections labeled for existing DCC scripts. The
+Each topic page starts with the project-facing `Discord*` declarations. Legacy
+DCC declarations appear in sections labeled for the compatibility API. The
 complete name map is on [DCC compatibility](DCC-Compatibility).
 
 - [Connection and channels](Connection-and-Channels)

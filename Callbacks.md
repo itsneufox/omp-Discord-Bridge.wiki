@@ -1,7 +1,7 @@
 # Callbacks
 
-Use `OnDiscord*` callbacks in new scripts. The table lists the matching
-`DCC_*` callbacks for existing scripts.
+`OnDiscord*` is the project-facing callback surface. The table lists the
+matching `DCC_*` callbacks from the older API.
 
 > **Documentation note:** This documentation was prepared with assistance from an LLM and manually reviewed. Native signatures and compatibility behavior are generated from the bridge source and legacy include; mistakes can still happen. If you find an error, please open an issue in the repository with the relevant page and suggested correction.
 

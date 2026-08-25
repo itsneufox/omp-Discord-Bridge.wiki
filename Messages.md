@@ -1,8 +1,8 @@
 # Messages
 
 Message handles refer to objects in the process-local gateway or REST cache.
-Use the `Discord*` declarations below for new scripts. [DCC compatibility](DCC-Compatibility)
-lists the names used by existing DCC scripts.
+The `Discord*` declarations appear below. [DCC compatibility](DCC-Compatibility)
+maps them to the names from the older DCC API.
 
 > **Documentation note:** This documentation was prepared with assistance from an LLM and manually reviewed. Native signatures and compatibility behavior are generated from the bridge source and legacy include; mistakes can still happen. If you find an error, please open an issue in the repository with the relevant page and suggested correction.
 
@@ -35,8 +35,8 @@ when the handle or output address is invalid.
 
 ## Legacy DCC forms
 
-These declarations are for existing DCC scripts. New scripts use the primary
-declarations above.
+These declarations preserve the older DCC API. The project-facing
+`Discord*` forms appear above.
 
 ```pawn
 native DCC_GetMessageId(DCC_Message:message, dest[DCC_ID_SIZE], max_size = DCC_ID_SIZE);

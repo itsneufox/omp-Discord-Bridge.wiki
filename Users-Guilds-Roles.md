@@ -1,7 +1,7 @@
 # Users, guilds, and roles
 
-Use the `Discord*` declarations below for new scripts. [DCC compatibility](DCC-Compatibility)
-lists the names used by existing DCC scripts.
+The `Discord*` declarations appear below. [DCC compatibility](DCC-Compatibility)
+maps them to the names from the older DCC API.
 
 > **Documentation note:** This documentation was prepared with assistance from an LLM and manually reviewed. Native signatures and compatibility behavior are generated from the bridge source and legacy include; mistakes can still happen. If you find an error, please open an issue in the repository with the relevant page and suggested correction.
 
@@ -87,8 +87,8 @@ native DeleteDiscordGuildRole(DiscordGuild:guild, DiscordRole:role);
 
 ## Legacy DCC forms
 
-These names are for existing DCC scripts. New scripts use the primary
-declarations above.
+These names preserve the older DCC API. The project-facing `Discord*` forms
+appear above.
 
 ```pawn
 native DCC_GetGuildRole(DCC_Guild:guild, offset, &DCC_Role:role);

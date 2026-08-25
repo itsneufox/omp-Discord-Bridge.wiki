@@ -2,18 +2,16 @@
 
 This wiki documents the open.mp Discord bridge.
 
-Choose the API layer first:
-
-- New scripts use the primary `Discord*` API and `#include <discord-bridge>`.
-- Existing `samp-discord-connector` scripts keep their `DCC_*` names and use
-  [DCC compatibility](DCC-Compatibility).
+The project-facing API uses `Discord*` names and `#include <discord-bridge>`.
+The compatibility API preserves the `DCC_*` names from
+`samp-discord-connector`; see [DCC compatibility](DCC-Compatibility).
 
 > **Documentation note:** This documentation was prepared with assistance from an LLM and manually reviewed. Native signatures and compatibility behavior are generated from the bridge source and legacy include; mistakes can still happen. If you find an error, please open an issue in the repository with the relevant page and suggested correction.
 
-## Primary API
+## Discord* API
 
-Read [Native API](Natives) for shared handles, constants, includes, and the
-map of the reference pages.
+[Native API](Natives) covers shared handles, constants, includes, and the
+reference-page map.
 
 | Need | Page |
 | --- | --- |
@@ -26,6 +24,6 @@ map of the reference pages.
 
 ## Compatibility
 
-[DCC compatibility](DCC-Compatibility) lists each primary native beside its
-matching legacy name. If an old script needs a primary-only feature, include
-`<discord-bridge>` alongside its existing compatibility include.
+[DCC compatibility](DCC-Compatibility) lists each project-facing native beside
+its matching legacy name. A script can include both headers when it needs a
+primary-only feature alongside existing DCC calls.

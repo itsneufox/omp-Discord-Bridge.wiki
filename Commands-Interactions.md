@@ -1,7 +1,7 @@
 # Commands and interactions
 
-Use the `Discord*` declarations below for new scripts. [DCC compatibility](DCC-Compatibility)
-lists the names used by existing Discord Connector scripts.
+The `Discord*` declarations appear below. [DCC compatibility](DCC-Compatibility)
+maps them to the names from the older Discord Connector API.
 
 > **Documentation note:** This documentation was prepared with assistance from an LLM and manually reviewed. Native signatures and compatibility behavior are generated from the bridge source and legacy include; mistakes can still happen. If you find an error, please open an issue in the repository with the relevant page and suggested correction.
 
@@ -32,8 +32,8 @@ handle for a global command.
 
 ## Legacy DCC forms
 
-These names are for existing DCC scripts. New scripts use the primary
-declarations above.
+These names preserve the older DCC API. The project-facing `Discord*` forms
+appear above.
 
 ```pawn
 native DCC_Command:DCC_CreateCommand(const command_name[DCC_COMMAND_SIZE], const description[DCC_COMMAND_DESCRIPTION_SIZE], const callback[], bool:allow_everyone = true, DCC_Guild:guild = DCC_INVALID_GUILD);

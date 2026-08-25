@@ -4,13 +4,13 @@
 `samp-discord-connector` plugin. The bridge registers those names with the
 same handles and callback behavior as the primary `Discord*` API.
 
-Use the primary include for new scripts:
+Project-facing include:
 
 ```pawn
 #include <discord-bridge>
 ```
 
-Use either compatibility include for existing scripts:
+Legacy compatibility includes:
 
 ```pawn
 #include <discord-connector>
@@ -18,8 +18,9 @@ Use either compatibility include for existing scripts:
 #include <discord-dcc-compat>
 ```
 
-If that script needs a feature marked `No DCC equivalent`, include
-`<discord-bridge>` as well and call the primary `Discord*` native or callback.
+A script that needs a feature marked `No DCC equivalent` can include
+`<discord-bridge>` as well and call the project-facing `Discord*` native or
+callback.
 
 The build also emits `discord-connector.inc` under the old filename, so an
 existing script can keep its include and DCC names while changing the plugin
