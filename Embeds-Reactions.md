@@ -47,7 +47,7 @@ DM. Use `GetDiscordCreatedPrivateChannel` inside that callback.
 ## Primary embeds
 
 ```pawn
-native DiscordEmbed:CreateDiscordEmbed(const title[] = "", const description[] = "", const url[] = "", const timestamp[] = "", color = 0, const footer_text[] = "", const footer_icon_url[] = "", const thumbnail_url[] = "", const image_url[] = "");
+native DiscordEmbed:CreateDiscordEmbed(const title[] = "", const description[] = "", const url[] = "", const timestamp[] = "", colour = 0, const footer_text[] = "", const footer_icon_url[] = "", const thumbnail_url[] = "", const image_url[] = "");
 native DeleteDiscordEmbed(DiscordEmbed:embed);
 native SendDiscordChannelEmbedMessage(DiscordChannel:channel, DiscordEmbed:embed, const message[] = "", const callback[] = "", const format[] = "", {Float, _}:...);
 native AddDiscordEmbedField(DiscordEmbed:embed, const name[], const value[], bool:inline = false);
@@ -55,8 +55,8 @@ native SetDiscordEmbedTitle(DiscordEmbed:embed, const title[]);
 native SetDiscordEmbedDescription(DiscordEmbed:embed, const description[]);
 native SetDiscordEmbedURL(DiscordEmbed:embed, const url[]);
 native SetDiscordEmbedTimestamp(DiscordEmbed:embed, const timestamp[]);
-native SetDiscordEmbedColor(DiscordEmbed:embed, color);
-native SetDiscordEmbedColour(DiscordEmbed:embed, colour) = SetDiscordEmbedColor;
+native SetDiscordEmbedColour(DiscordEmbed:embed, colour);
+native SetDiscordEmbedColor(DiscordEmbed:embed, color) = SetDiscordEmbedColour; // American spelling
 native SetDiscordEmbedFooter(DiscordEmbed:embed, const footer_text[], const footer_icon_url[] = "");
 native SetDiscordEmbedThumbnail(DiscordEmbed:embed, const thumbnail_url[]);
 native SetDiscordEmbedImage(DiscordEmbed:embed, const image_url[]);

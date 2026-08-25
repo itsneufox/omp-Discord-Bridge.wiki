@@ -26,12 +26,12 @@ native DiscordRole:FindDiscordRoleByID(const role_id[]);
 native DiscordRole:FindDiscordRoleByName(DiscordGuild:guild, const role_name[]);
 native GetDiscordRoleID(DiscordRole:role, dest[DISCORD_ID_SIZE], max_size = sizeof dest);
 native GetDiscordRoleName(DiscordRole:role, dest[], max_size = sizeof dest);
-native GetDiscordRoleColor(DiscordRole:role, &color);
+native GetDiscordRoleColour(DiscordRole:role, &colour);
+native GetDiscordRoleColor(DiscordRole:role, &color) = GetDiscordRoleColour; // American spelling
 native GetDiscordRolePermissions(DiscordRole:role, &perm_high, &perm_low);
 native IsDiscordRoleHoist(DiscordRole:role, &bool:is_hoist);
 native GetDiscordRolePosition(DiscordRole:role, &position);
 native IsDiscordRoleMentionable(DiscordRole:role, &bool:is_mentionable);
-native GetDiscordRoleColour(DiscordRole:role, &colour) = GetDiscordRoleColor;
 
 native AddDiscordGuildMemberRole(DiscordGuild:guild, DiscordUser:user, DiscordRole:role);
 native RemoveDiscordGuildMemberRole(DiscordGuild:guild, DiscordUser:user, DiscordRole:role);
@@ -76,7 +76,8 @@ native DiscordChannel:GetDiscordCreatedGuildChannel();
 native SetDiscordGuildRolePosition(DiscordGuild:guild, DiscordRole:role, position);
 native SetDiscordGuildRoleName(DiscordGuild:guild, DiscordRole:role, const name[]);
 native SetDiscordGuildRolePermissions(DiscordGuild:guild, DiscordRole:role, perm_high, perm_low);
-native SetDiscordGuildRoleColor(DiscordGuild:guild, DiscordRole:role, color);
+native SetDiscordGuildRoleColour(DiscordGuild:guild, DiscordRole:role, colour);
+native SetDiscordGuildRoleColor(DiscordGuild:guild, DiscordRole:role, color) = SetDiscordGuildRoleColour; // American spelling
 native SetDiscordGuildRoleHoist(DiscordGuild:guild, DiscordRole:role, bool:hoist);
 native SetDiscordGuildRoleMentionable(DiscordGuild:guild, DiscordRole:role, bool:mentionable);
 native CreateDiscordGuildRole(DiscordGuild:guild, const name[], const callback[] = "", const format[] = "", {Float, _}:...);

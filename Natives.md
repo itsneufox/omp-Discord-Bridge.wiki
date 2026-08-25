@@ -86,6 +86,13 @@ such as `DISCORD_INVALID_CHANNEL`, `DISCORD_INVALID_GUILD`, and
 The compatibility include defines the matching `DCC_*` enums and constants
 with the same numeric values and handle semantics.
 
+## British spelling
+
+The primary API uses `Colour` in `GetDiscordRoleColour`,
+`SetDiscordGuildRoleColour`, and `SetDiscordEmbedColour`. The American
+`Color` spellings also work as source aliases. The DCC layer keeps the older
+`Color` names and exposes the corresponding `Colour` aliases too.
+
 ## Primary-only features
 
 These features have no old DCC counterpart:

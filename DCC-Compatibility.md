@@ -77,7 +77,7 @@ drop-in DCC name. `No DCC equivalent` marks a primary-only feature.
 | `FindDiscordRoleByName` | `DCC_FindRoleByName` |
 | `GetDiscordRoleID` | `DCC_GetRoleId` |
 | `GetDiscordRoleName` | `DCC_GetRoleName` |
-| `GetDiscordRoleColor` | `DCC_GetRoleColor` |
+| `GetDiscordRoleColour` | `DCC_GetRoleColor` |
 | `GetDiscordRolePermissions` | `DCC_GetRolePermissions` |
 | `IsDiscordRoleHoist` | `DCC_IsRoleHoist` |
 | `GetDiscordRolePosition` | `DCC_GetRolePosition` |
@@ -108,7 +108,7 @@ drop-in DCC name. `No DCC equivalent` marks a primary-only feature.
 | `SetDiscordGuildRolePosition` | `DCC_SetGuildRolePosition` |
 | `SetDiscordGuildRoleName` | `DCC_SetGuildRoleName` |
 | `SetDiscordGuildRolePermissions` | `DCC_SetGuildRolePermissions` |
-| `SetDiscordGuildRoleColor` | `DCC_SetGuildRoleColor` |
+| `SetDiscordGuildRoleColour` | `DCC_SetGuildRoleColor` |
 | `SetDiscordGuildRoleHoist` | `DCC_SetGuildRoleHoist` |
 | `SetDiscordGuildRoleMentionable` | `DCC_SetGuildRoleMentionable` |
 | `CreateDiscordGuildRole` | `DCC_CreateGuildRole` |
@@ -161,7 +161,7 @@ drop-in DCC name. `No DCC equivalent` marks a primary-only feature.
 | `SetDiscordEmbedDescription` | `DCC_SetEmbedDescription` |
 | `SetDiscordEmbedURL` | `DCC_SetEmbedUrl` |
 | `SetDiscordEmbedTimestamp` | `DCC_SetEmbedTimestamp` |
-| `SetDiscordEmbedColor` | `DCC_SetEmbedColor` |
+| `SetDiscordEmbedColour` | `DCC_SetEmbedColor` |
 | `SetDiscordEmbedFooter` | `DCC_SetEmbedFooter` |
 | `SetDiscordEmbedThumbnail` | `DCC_SetEmbedThumbnail` |
 | `SetDiscordEmbedImage` | `DCC_SetEmbedImage` |
@@ -192,13 +192,17 @@ drop-in DCC name. `No DCC equivalent` marks a primary-only feature.
 
 ## Source-level aliases
 
-These spellings are aliases in the includes rather than separately registered
-natives. They are provided for source compatibility and do not need another
-entry in the runtime native table:
+The primary include uses the British spellings in the reference above. The
+American spellings remain available as source-compatible aliases. The DCC
+include keeps its old American names and also provides British aliases:
 
 ```pawn
-native GetDiscordRoleColour(DiscordRole:role, &colour) = GetDiscordRoleColor;
-native SetDiscordEmbedColour(DiscordEmbed:embed, colour) = SetDiscordEmbedColor;
+native GetDiscordRoleColour(DiscordRole:role, &colour);
+native GetDiscordRoleColor(DiscordRole:role, &color) = GetDiscordRoleColour;
+native SetDiscordGuildRoleColour(DiscordGuild:guild, DiscordRole:role, colour);
+native SetDiscordGuildRoleColor(DiscordGuild:guild, DiscordRole:role, color) = SetDiscordGuildRoleColour;
+native SetDiscordEmbedColour(DiscordEmbed:embed, colour);
+native SetDiscordEmbedColor(DiscordEmbed:embed, color) = SetDiscordEmbedColour;
 
 stock ClearDiscordBotNickname(DiscordGuild:guild)
 {
