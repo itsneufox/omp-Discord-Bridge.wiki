@@ -10,5 +10,5 @@
 
 ---
 
-- [Source](https://github.com/itsneufox/Discord-Bridge)
-- [Issues](https://github.com/itsneufox/Discord-Bridge/issues)
+- [Source](https://github.com/itsneufox/omp-Discord-Bridge)
+- [Issues](https://github.com/itsneufox/omp-Discord-Bridge/issues)
