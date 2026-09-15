@@ -26,9 +26,30 @@ spellings for the same event. See [Callbacks](Callbacks).
 ## Scope and differences
 
 This is source compatibility for the declarations provided below, not an
-identical implementation of the original plugin. The include does not provide
-`DCC_GetUserDiscriminator`, `DCC_GetInteractionMentionCount` or
-`DCC_GetInteractionMention`.
+identical implementation of the original plugin. Discriminator and interaction
+mention getters are supported through the following counterparts.
+
+| DCC function | Bridge counterpart |
+| --- | --- |
+| `DCC_GetUserDiscriminator` | `DBR_GetUserDiscriminator` |
+| `DCC_GetInteractionMentionCount` | `DBR_GetInteractionMentionCount` |
+| `DCC_GetInteractionMention` | `DBR_GetInteractionMention` |
+
+The discriminator getter returns the cached string unchanged, including `"0"`
+when supplied by Discord. It returns `0` if the user is not cached or the output
+cannot be written.
+
+Mention getters scan string command options, including nested subcommands, for
+`<@id>` and `<@!id>`. They preserve encounter order and duplicates. Role mentions,
+channel mentions and typed user options are excluded. The count getter succeeds
+with a count of `0` when a valid interaction contains no mentions. The indexed
+getter uses a zero-based offset and returns a user handle even when that user is
+not cached; fetch the user before reading uncached profile data. Invalid or expired
+interaction handles, invalid offsets and invalid output references return `0`.
+
+This extends the original connector's mention handling, which inspected its first
+string option in guild commands and used cached users. It is not a byte-for-byte
+reproduction of that parser.
 
 `DCC_CreateCommand` creates a chat-input command with an optional string option
 named `arguments`. `DCC_GetInteractionContent` reads that option. Check the stock
@@ -163,6 +184,7 @@ native DCC_User:DCC_FindUserByName(const user_name[], const user_discriminator[]
 native DCC_User:DCC_FindUserById(const user_id[]) = DBR_FindUserByID;
 
 native DCC_GetUserName(DCC_User:user, dest[DCC_USERNAME_SIZE], max_size = sizeof dest) = DBR_GetUserName;
+native DCC_GetUserDiscriminator(DCC_User:user, dest[], max_size = sizeof dest) = DBR_GetUserDiscriminator;
 native DCC_GetUserId(DCC_User:user, dest[DCC_ID_SIZE], max_size = DCC_ID_SIZE) = DBR_GetUserID;
 native DCC_IsUserBot(DCC_User:user, &bool:is_bot) = DBR_IsUserBot;
 native DCC_IsUserVerified(DCC_User:user, &bool:is_verified) = DBR_IsUserVerified;
@@ -314,6 +336,11 @@ stock DCC_Command:DCC_CreateCommand(const command_name[DCC_COMMAND_SIZE], const 
 	return command;
 }
 
+// Text mentions in string command options; offsets are zero-based.
+// Preserves encounter order and duplicates, including uncached users.
+native DCC_GetInteractionMentionCount(DCC_Interaction:interaction, &mentioned_user_count) = DBR_GetInteractionMentionCount;
+native DCC_GetInteractionMention(DCC_Interaction:interaction, offset, &DCC_User:mentioned_user) = DBR_GetInteractionMention;
+
 stock DCC_GetInteractionContent(DCC_Interaction:interaction, dest[], max_size = sizeof dest)
 {
 	// The optional argument may be absent; legacy DCC returns an empty string.
@@ -324,7 +351,4 @@ stock DCC_GetInteractionContent(DCC_Interaction:interaction, dest[], max_size = 
 	DBR_GetInteractionOptionString(interaction, "arguments", dest, max_size);
 	return 1;
 }
-
-// No bridge equivalent: DCC_GetUserDiscriminator,
-// DCC_GetInteractionMentionCount, DCC_GetInteractionMention.
 ```

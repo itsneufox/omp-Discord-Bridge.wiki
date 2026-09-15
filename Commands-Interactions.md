@@ -118,6 +118,13 @@ native DBR_GetInteractionSubGroup(DiscordInteraction:interaction, dest[DISCORD_C
 native DBR_GetInteractionTargetID(DiscordInteraction:interaction, dest[DISCORD_ID_SIZE], max_size = sizeof dest);
 native bool:DBR_HasInteractionOption(DiscordInteraction:interaction, const name[]);
 native DiscordCommandOptionType:DBR_GetInteractionOptionType(DiscordInteraction:interaction, const name[]);
+// Text user mentions in string options, including nested subcommands.
+// Accepts <@id> and <@!id>; preserves order and duplicates.
+// Excludes role/channel mentions and typed user options.
+native DBR_GetInteractionMentionCount(DiscordInteraction:interaction, &mentioned_user_count);
+// Zero-based offset; may return an uncached user handle.
+// Invalid/expired interactions, offsets or output references return 0.
+native DBR_GetInteractionMention(DiscordInteraction:interaction, offset, &DiscordUser:mentioned_user);
 native DBR_GetInteractionOptionString(DiscordInteraction:interaction, const name[], dest[], max_size = sizeof dest);
 native DBR_GetInteractionOptionInt(DiscordInteraction:interaction, const name[], &value);
 native DBR_GetInteractionOptionFloat(DiscordInteraction:interaction, const name[], &Float:value);
@@ -160,3 +167,16 @@ native DBR_SetInteractionAutoDefer(bool:enabled);
 native DBR_RegisterHandler(DiscordInteractionType:type, const key[], const callback[], bool:match_prefix = false);
 native DBR_UnregisterHandler(DiscordInteractionType:type, const key[]);
 ```
+
+## Reading text mentions
+
+`DBR_GetInteractionMentionCount` returns `1` when it writes the count, including
+when that count is zero. `DBR_GetInteractionMention` writes one user handle at a
+zero-based offset and returns `1` on success. Both return `0` for an invalid or
+expired interaction or an invalid output reference; an out-of-range offset also
+returns `0`.
+
+Returned user handles do not guarantee cached profile data. Use `DBR_FetchUser`
+when needed. Mention order follows the string options and text, and repeated
+mentions produce repeated entries. These getters do not enumerate typed user
+options or users selected in menus; use the existing option/value getters for those.

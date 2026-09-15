@@ -14,6 +14,8 @@ native DiscordUser:DBR_FindUserByName(const user_name[]);
 native DBR_FetchUser(DiscordUser:user, const callback[], const format[] = "", {Float, _}:...);
 native DBR_GetUserID(DiscordUser:user, dest[DISCORD_ID_SIZE], max_size = sizeof dest);
 native DBR_GetUserName(DiscordUser:user, dest[], max_size = sizeof dest);
+// Returns the cached discriminator unchanged, including "0" when supplied.
+native DBR_GetUserDiscriminator(DiscordUser:user, dest[], max_size = sizeof dest);
 native DBR_GetUserGlobalName(DiscordUser:user, dest[], max_size = sizeof dest);
 native DBR_GetUserAvatarURL(DiscordUser:user, dest[], max_size = sizeof dest, size = 256);
 native DBR_GetUserBannerURL(DiscordUser:user, dest[], max_size = sizeof dest, size = 256);
