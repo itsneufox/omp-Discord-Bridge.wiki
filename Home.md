@@ -1,29 +1,20 @@
 # omp-Discord-Bridge
 
-This wiki documents the open.mp Discord bridge.
+The bridge connects open.mp and SA-MP scripts to Discord. New scripts use
+`#include <discord-bridge>` and the `DBR_*` API. Tags use `Discord*` and
+constants use `DISCORD_*`.
 
-The project-facing API uses `Discord*` names and `#include <discord-bridge>`.
-The compatibility API preserves the `DCC_*` names from
-`samp-discord-connector`; see [DCC compatibility](DCC-Compatibility).
+This reference follows the current source include. Use a matching include and
+binary from the same build; repository changes may precede published releases.
 
-> **Documentation note:** This documentation was prepared with assistance from an LLM and manually reviewed. Native signatures and compatibility behavior are generated from the bridge source and legacy include; mistakes can still happen. If you find an error, please open an issue in the repository with the relevant page and suggested correction.
-
-## Discord* API
-
-[Native API](Natives) covers shared handles, constants, includes, and the
-reference-page map.
-
-| Need | Page |
+| Task | Page |
 | --- | --- |
-| Connect, find, inspect, or edit channels | [Connection and channels](Connection-and-Channels) |
-| Cache, inspect, edit, or delete messages | [Messages](Messages) |
-| Work with users, guilds, members, and roles | [Users, guilds, and roles](Users-Guilds-Roles) |
-| Create embeds, emoji, and reactions | [Embeds, emoji, reactions, and bot controls](Embeds-Reactions) |
-| Register commands and answer interactions | [Commands and interactions](Commands-Interactions) |
-| Handle gateway events | [Callbacks](Callbacks) |
-
-## Compatibility
-
-[DCC compatibility](DCC-Compatibility) lists each project-facing native beside
-its matching legacy name. A script can include both headers when it needs a
-primary-only feature alongside existing DCC calls.
+| Includes, handles, types, ownership and asynchronous results | [Native API](Natives) |
+| Connect and manage channels | [Connection and channels](Connection-and-Channels) |
+| Read, send, edit and delete messages | [Messages](Messages) |
+| Users, guilds, members and roles | [Users, guilds and roles](Users-Guilds-Roles) |
+| Embeds, reactions and bot profile | [Embeds, reactions and bot controls](Embeds-Reactions) |
+| Commands, message builders, components, modals and interactions | [Commands and interactions](Commands-Interactions) |
+| Gateway events and action failures | [Callbacks](Callbacks) |
+| Queue capacity, rate limits and delayed messages | [Queues and rate limits](Queues-and-Rate-Limits) |
+| Migrate legacy DCC scripts | [DCC compatibility](DCC-Compatibility) |

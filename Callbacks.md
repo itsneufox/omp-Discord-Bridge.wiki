@@ -1,69 +1,72 @@
 # Callbacks
 
-`OnDiscord*` is the project-facing callback surface. The table lists the
-matching `DCC_*` callbacks from the older API.
+Define these publics in your Pawn script. Gateway events and REST completions
+are dispatched on the server thread. Keep callbacks short so they do not delay
+server ticks or other events.
 
-> **Documentation note:** This documentation was prepared with assistance from an LLM and manually reviewed. Native signatures and compatibility behavior are generated from the bridge source and legacy include; mistakes can still happen. If you find an error, please open an issue in the repository with the relevant page and suggested correction.
-
-## Discord* callbacks
+Primary asynchronous completion callbacks are named by the caller and receive
+the result handle first. They are separate from the event forwards below.
+## Callbacks
 
 ```pawn
-forward OnDiscordReady();
-forward OnDiscordDisconnected();
+forward DBR_OnReady();
+forward DBR_OnDisconnected();
+forward DBR_OnActionFail(const action[], http_status, error_code, const message[]);
 
-forward OnDiscordChannelCreate(DiscordChannel:channel);
-forward OnDiscordChannelUpdate(DiscordChannel:channel);
-forward OnDiscordChannelDelete(DiscordChannel:channel);
+forward DBR_OnInteraction(DiscordInteraction:interaction, DiscordUser:user, DiscordInteractionType:type);
+forward DBR_OnCommand(DiscordInteraction:interaction, DiscordUser:user, const command[]);
+forward DBR_OnButton(DiscordInteraction:interaction, DiscordUser:user, const custom_id[]);
+forward DBR_OnSelectMenu(DiscordInteraction:interaction, DiscordUser:user, const custom_id[]);
+forward DBR_OnModalSubmit(DiscordInteraction:interaction, DiscordUser:user, const custom_id[]);
+forward DBR_OnAutocomplete(DiscordInteraction:interaction, DiscordUser:user, const command[], const option[]);
 
-forward OnDiscordMessageCreate(DiscordMessage:message);
-forward OnDiscordMessageUpdate(DiscordMessage:message);
-forward OnDiscordMessageDelete(DiscordMessage:message);
-forward OnDiscordMessageReaction(DiscordMessage:message, DiscordUser:reaction_user, DiscordEmoji:emoji, DiscordMessageReactionType:reaction_type);
-
-forward OnDiscordUserUpdate(DiscordUser:user);
-
-forward OnDiscordGuildCreate(DiscordGuild:guild);
-forward OnDiscordGuildUpdate(DiscordGuild:guild);
-forward OnDiscordGuildDelete(DiscordGuild:guild);
-forward OnDiscordGuildMemberAdd(DiscordGuild:guild, DiscordUser:user);
-forward OnDiscordGuildMemberUpdate(DiscordGuild:guild, DiscordUser:user);
-forward OnDiscordGuildMemberVoiceUpdate(DiscordGuild:guild, DiscordUser:user, DiscordChannel:channel);
-forward OnDiscordGuildMemberRemove(DiscordGuild:guild, DiscordUser:user);
-forward OnDiscordGuildRoleCreate(DiscordGuild:guild, DiscordRole:role);
-forward OnDiscordGuildRoleUpdate(DiscordGuild:guild, DiscordRole:role);
-forward OnDiscordGuildRoleDelete(DiscordGuild:guild, DiscordRole:role);
+forward DBR_OnChannelCreate(DiscordChannel:channel);
+forward DBR_OnChannelUpdate(DiscordChannel:channel);
+forward DBR_OnChannelDelete(DiscordChannel:channel);
+forward DBR_OnMessageCreate(DiscordMessage:message);
+forward DBR_OnMessageUpdate(DiscordMessage:message);
+forward DBR_OnMessageDelete(DiscordMessage:message);
+forward DBR_OnMessageReaction(DiscordMessage:message, DiscordUser:reaction_user, DiscordEmoji:emoji, DiscordMessageReactionType:reaction_type);
+forward DBR_OnUserUpdate(DiscordUser:user);
+forward DBR_OnGuildCreate(DiscordGuild:guild);
+forward DBR_OnGuildUpdate(DiscordGuild:guild);
+forward DBR_OnGuildDelete(DiscordGuild:guild);
+forward DBR_OnGuildMemberAdd(DiscordGuild:guild, DiscordUser:user);
+forward DBR_OnGuildMemberUpdate(DiscordGuild:guild, DiscordUser:user);
+forward DBR_OnGuildMemberVoiceUpdate(DiscordGuild:guild, DiscordUser:user, DiscordChannel:channel);
+forward DBR_OnGuildMemberRemove(DiscordGuild:guild, DiscordUser:user);
+forward DBR_OnGuildRoleCreate(DiscordGuild:guild, DiscordRole:role);
+forward DBR_OnGuildRoleUpdate(DiscordGuild:guild, DiscordRole:role);
+forward DBR_OnGuildRoleDelete(DiscordGuild:guild, DiscordRole:role);
 ```
 
-## DCC compatibility callbacks
+## DCC event names
 
-Each DCC callback uses the same arguments as the primary callback in the same
-row.
+The compatibility include maps these names to the same primary publics.
+Define either spelling for an event; defining both produces duplicate publics.
 
-| Primary callback | DCC compatibility callback |
-| --- | --- |
-| `OnDiscordReady` | `DCC_OnReady` |
-| `OnDiscordDisconnected` | `DCC_OnDisconnected` |
-| `OnDiscordChannelCreate` | `DCC_OnChannelCreate` |
-| `OnDiscordChannelUpdate` | `DCC_OnChannelUpdate` |
-| `OnDiscordChannelDelete` | `DCC_OnChannelDelete` |
-| `OnDiscordMessageCreate` | `DCC_OnMessageCreate` |
-| `OnDiscordMessageUpdate` | No DCC equivalent |
-| `OnDiscordMessageDelete` | `DCC_OnMessageDelete` |
-| `OnDiscordMessageReaction` | `DCC_OnMessageReaction` |
-| `OnDiscordUserUpdate` | `DCC_OnUserUpdate` |
-| `OnDiscordGuildCreate` | `DCC_OnGuildCreate` |
-| `OnDiscordGuildUpdate` | `DCC_OnGuildUpdate` |
-| `OnDiscordGuildDelete` | `DCC_OnGuildDelete` |
-| `OnDiscordGuildMemberAdd` | `DCC_OnGuildMemberAdd` |
-| `OnDiscordGuildMemberUpdate` | `DCC_OnGuildMemberUpdate` |
-| `OnDiscordGuildMemberVoiceUpdate` | `DCC_OnGuildMemberVoiceUpdate` |
-| `OnDiscordGuildMemberRemove` | `DCC_OnGuildMemberRemove` |
-| `OnDiscordGuildRoleCreate` | `DCC_OnGuildRoleCreate` |
-| `OnDiscordGuildRoleUpdate` | `DCC_OnGuildRoleUpdate` |
-| `OnDiscordGuildRoleDelete` | `DCC_OnGuildRoleDelete` |
+```pawn
+#define DCC_OnReady DBR_OnReady
+#define DCC_OnDisconnected DBR_OnDisconnected
+#define DCC_OnChannelCreate DBR_OnChannelCreate
+#define DCC_OnChannelUpdate DBR_OnChannelUpdate
+#define DCC_OnChannelDelete DBR_OnChannelDelete
+#define DCC_OnMessageCreate DBR_OnMessageCreate
+#define DCC_OnMessageDelete DBR_OnMessageDelete
+#define DCC_OnMessageReaction DBR_OnMessageReaction
+#define DCC_OnUserUpdate DBR_OnUserUpdate
+#define DCC_OnGuildCreate DBR_OnGuildCreate
+#define DCC_OnGuildUpdate DBR_OnGuildUpdate
+#define DCC_OnGuildDelete DBR_OnGuildDelete
+#define DCC_OnGuildMemberAdd DBR_OnGuildMemberAdd
+#define DCC_OnGuildMemberUpdate DBR_OnGuildMemberUpdate
+#define DCC_OnGuildMemberVoiceUpdate DBR_OnGuildMemberVoiceUpdate
+#define DCC_OnGuildMemberRemove DBR_OnGuildMemberRemove
+#define DCC_OnGuildRoleCreate DBR_OnGuildRoleCreate
+#define DCC_OnGuildRoleUpdate DBR_OnGuildRoleUpdate
+#define DCC_OnGuildRoleDelete DBR_OnGuildRoleDelete
+```
 
-The older contract exposes message create and delete callbacks but no message
-update callback.
-
-`OnDiscordReady` means the initial guild objects have arrived. Large guild
-member enumeration can continue after that callback.
+DCC asynchronous result callbacks keep their original arguments. Retrieve the
+result using the matching `DCC_GetCreated*` native during the callback. See
+[DCC compatibility](DCC-Compatibility).

@@ -1,129 +1,131 @@
-# Users, guilds, and roles
+# Users, guilds and roles
 
-The `Discord*` declarations appear below. [DCC compatibility](DCC-Compatibility)
-maps them to the names from the older DCC API.
+Find-by-ID functions resolve local handles; getters need cached data. Fetch
+functions load missing data asynchronously. Creation and fetch callbacks receive
+the result handle before the caller's additional arguments.
 
-> **Documentation note:** This documentation was prepared with assistance from an LLM and manually reviewed. Native signatures and compatibility behavior are generated from the bridge source and legacy include; mistakes can still happen. If you find an error, please open an issue in the repository with the relevant page and suggested correction.
-
-## Discord* API
-
-```pawn
-native DiscordUser:FindDiscordUserByID(const user_id[]);
-native DiscordUser:FindDiscordUserByName(const user_name[], const user_discriminator[] = "");
-native GetDiscordUserID(DiscordUser:user, dest[DISCORD_ID_SIZE], max_size = DISCORD_ID_SIZE);
-native GetDiscordUserName(DiscordUser:user, dest[DISCORD_USERNAME_SIZE], max_size = sizeof dest);
-native GetDiscordUserDiscriminator(DiscordUser:user, dest[], max_size = sizeof dest);
-native IsDiscordUserBot(DiscordUser:user, &bool:is_bot);
-native IsDiscordUserVerified(DiscordUser:user, &bool:is_verified);
-
-native DiscordGuild:FindDiscordGuildByID(const guild_id[]);
-native DiscordGuild:FindDiscordGuildByName(const guild_name[]);
-native GetDiscordGuildID(DiscordGuild:guild, dest[DISCORD_ID_SIZE], max_size = sizeof dest);
-native GetDiscordGuildName(DiscordGuild:guild, dest[], max_size = sizeof dest);
-native GetDiscordGuildOwnerID(DiscordGuild:guild, dest[DISCORD_ID_SIZE], max_size = sizeof dest);
-
-native DiscordRole:FindDiscordRoleByID(const role_id[]);
-native DiscordRole:FindDiscordRoleByName(DiscordGuild:guild, const role_name[]);
-native GetDiscordRoleID(DiscordRole:role, dest[DISCORD_ID_SIZE], max_size = sizeof dest);
-native GetDiscordRoleName(DiscordRole:role, dest[], max_size = sizeof dest);
-native GetDiscordRoleColour(DiscordRole:role, &colour);
-native GetDiscordRoleColor(DiscordRole:role, &color) = GetDiscordRoleColour; // American spelling
-native GetDiscordRolePermissions(DiscordRole:role, &perm_high, &perm_low);
-native IsDiscordRoleHoist(DiscordRole:role, &bool:is_hoist);
-native GetDiscordRolePosition(DiscordRole:role, &position);
-native IsDiscordRoleMentionable(DiscordRole:role, &bool:is_mentionable);
-
-native AddDiscordGuildMemberRole(DiscordGuild:guild, DiscordUser:user, DiscordRole:role);
-native RemoveDiscordGuildMemberRole(DiscordGuild:guild, DiscordUser:user, DiscordRole:role);
-native SetDiscordGuildMemberNickname(DiscordGuild:guild, DiscordUser:user, const nickname[]);
-native SetDiscordGuildMemberVoiceChannel(DiscordGuild:guild, DiscordUser:user, DiscordChannel:channel);
-native RemoveDiscordGuildMember(DiscordGuild:guild, DiscordUser:user);
-native CreateDiscordGuildMemberBan(DiscordGuild:guild, DiscordUser:user, const reason[] = "");
-native RemoveDiscordGuildMemberBan(DiscordGuild:guild, DiscordUser:user);
-```
-
-ID lookups create stable local handles when the ID is a valid Discord
-snowflake. Name lookups read the gateway cache. The discriminator argument on
-`FindDiscordUserByName` remains for source compatibility.
-
-Role permissions use two cells. `perm_high` contains the high 32 bits and
-`perm_low` contains the low 32 bits.
-
-## Guild channels and enumeration
-
-The primary API also exposes guild and member enumeration, channel creation,
-and role creation. The DCC signatures below are the compatibility forms for
-the older connector.
+Permission and hierarchy failures are reported through action callbacks or the
+server log. Use the supplied DCC include when compiling legacy calls.
+## Users
 
 ```pawn
-native GetDiscordGuildRole(DiscordGuild:guild, offset, &DiscordRole:role);
-native GetDiscordGuildRoleCount(DiscordGuild:guild, &count);
-native GetDiscordGuildMember(DiscordGuild:guild, offset, &DiscordUser:user);
-native GetDiscordGuildMemberCount(DiscordGuild:guild, &count);
-native GetDiscordGuildMemberVoiceChannel(DiscordGuild:guild, DiscordUser:user, &DiscordChannel:channel);
-native GetDiscordGuildMemberNickname(DiscordGuild:guild, DiscordUser:user, dest[DISCORD_NICKNAME_SIZE], max_size = sizeof dest);
-native GetDiscordGuildMemberRole(DiscordGuild:guild, DiscordUser:user, offset, &DiscordRole:role);
-native GetDiscordGuildMemberRoleCount(DiscordGuild:guild, DiscordUser:user, &count);
-native HasDiscordGuildMemberRole(DiscordGuild:guild, DiscordUser:user, DiscordRole:role, &bool:has_role);
-native GetDiscordGuildMemberStatus(DiscordGuild:guild, DiscordUser:user, &DiscordUserPresenceStatus:status);
-native GetDiscordGuildChannel(DiscordGuild:guild, offset, &DiscordChannel:channel);
-native GetDiscordGuildChannelCount(DiscordGuild:guild, &count);
-native GetDiscordAllGuilds(DiscordGuild:dest[], max_size = sizeof dest);
-
-native SetDiscordGuildName(DiscordGuild:guild, const name[]);
-native CreateDiscordGuildChannel(DiscordGuild:guild, const name[], DiscordChannelType:type, const callback[] = "", const format[] = "", {Float, _}:...);
-native DiscordChannel:GetDiscordCreatedGuildChannel();
-native SetDiscordGuildRolePosition(DiscordGuild:guild, DiscordRole:role, position);
-native SetDiscordGuildRoleName(DiscordGuild:guild, DiscordRole:role, const name[]);
-native SetDiscordGuildRolePermissions(DiscordGuild:guild, DiscordRole:role, perm_high, perm_low);
-native SetDiscordGuildRoleColour(DiscordGuild:guild, DiscordRole:role, colour);
-native SetDiscordGuildRoleColor(DiscordGuild:guild, DiscordRole:role, color) = SetDiscordGuildRoleColour; // American spelling
-native SetDiscordGuildRoleHoist(DiscordGuild:guild, DiscordRole:role, bool:hoist);
-native SetDiscordGuildRoleMentionable(DiscordGuild:guild, DiscordRole:role, bool:mentionable);
-native CreateDiscordGuildRole(DiscordGuild:guild, const name[], const callback[] = "", const format[] = "", {Float, _}:...);
-native DiscordRole:GetDiscordCreatedGuildRole();
-native DeleteDiscordGuildRole(DiscordGuild:guild, DiscordRole:role);
+native DiscordUser:DBR_FindUserByID(const user_id[]);
+native DiscordUser:DBR_FindUserByName(const user_name[]);
+native DBR_FetchUser(DiscordUser:user, const callback[], const format[] = "", {Float, _}:...);
+native DBR_GetUserID(DiscordUser:user, dest[DISCORD_ID_SIZE], max_size = sizeof dest);
+native DBR_GetUserName(DiscordUser:user, dest[], max_size = sizeof dest);
+native DBR_GetUserGlobalName(DiscordUser:user, dest[], max_size = sizeof dest);
+native DBR_GetUserAvatarURL(DiscordUser:user, dest[], max_size = sizeof dest, size = 256);
+native DBR_GetUserBannerURL(DiscordUser:user, dest[], max_size = sizeof dest, size = 256);
+native DBR_IsUserBot(DiscordUser:user, &bool:is_bot);
+native DBR_IsUserVerified(DiscordUser:user, &bool:is_verified);
+native DBR_IsUserSystem(DiscordUser:user, &bool:is_system);
+// callback(DiscordChannel:channel, ...)
+native DBR_CreatePrivateChannel(DiscordUser:user, const callback[], const format[] = "", {Float, _}:...);
 ```
 
-## Legacy DCC forms
-
-These names preserve the older DCC API. The project-facing `Discord*` forms
-appear above.
+## Guilds
 
 ```pawn
-native DCC_GetGuildRole(DCC_Guild:guild, offset, &DCC_Role:role);
-native DCC_GetGuildRoleCount(DCC_Guild:guild, &count);
-native DCC_GetGuildMember(DCC_Guild:guild, offset, &DCC_User:user);
-native DCC_GetGuildMemberCount(DCC_Guild:guild, &count);
-native DCC_GetGuildMemberVoiceChannel(DCC_Guild:guild, DCC_User:user, &DCC_Channel:channel);
-native DCC_GetGuildMemberNickname(DCC_Guild:guild, DCC_User:user, dest[DCC_NICKNAME_SIZE], max_size = sizeof dest);
-native DCC_GetGuildMemberRole(DCC_Guild:guild, DCC_User:user, offset, &DCC_Role:role);
-native DCC_GetGuildMemberRoleCount(DCC_Guild:guild, DCC_User:user, &count);
-native DCC_HasGuildMemberRole(DCC_Guild:guild, DCC_User:user, DCC_Role:role, &bool:has_role);
-native DCC_GetGuildMemberStatus(DCC_Guild:guild, DCC_User:user, &DCC_UserPresenceStatus:status);
-native DCC_GetGuildChannel(DCC_Guild:guild, offset, &DCC_Channel:channel);
-native DCC_GetGuildChannelCount(DCC_Guild:guild, &count);
-native DCC_GetAllGuilds(DCC_Guild:dest[], max_size = sizeof dest);
-
-native DCC_SetGuildName(DCC_Guild:guild, const name[]);
-native DCC_CreateGuildChannel(DCC_Guild:guild, const name[], DCC_ChannelType:type, const callback[] = "", const format[] = "", {Float, _}:...);
-native DCC_Channel:DCC_GetCreatedGuildChannel();
-native DCC_SetGuildRolePosition(DCC_Guild:guild, DCC_Role:role, position);
-native DCC_SetGuildRoleName(DCC_Guild:guild, DCC_Role:role, const name[]);
-native DCC_SetGuildRolePermissions(DCC_Guild:guild, DCC_Role:role, perm_high, perm_low);
-native DCC_SetGuildRoleColor(DCC_Guild:guild, DCC_Role:role, color);
-native DCC_SetGuildRoleHoist(DCC_Guild:guild, DCC_Role:role, bool:hoist);
-native DCC_SetGuildRoleMentionable(DCC_Guild:guild, DCC_Role:role, bool:mentionable);
-native DCC_CreateGuildRole(DCC_Guild:guild, const name[], const callback[] = "", const format[] = "", {Float, _}:...);
-native DCC_Role:DCC_GetCreatedGuildRole();
-native DCC_DeleteGuildRole(DCC_Guild:guild, DCC_Role:role);
+native DiscordGuild:DBR_FindGuildByID(const guild_id[]);
+native DiscordGuild:DBR_FindGuildByName(const guild_name[]);
+native DBR_FetchGuild(DiscordGuild:guild, const callback[], const format[] = "", {Float, _}:...);
+native DBR_GetGuildID(DiscordGuild:guild, dest[DISCORD_ID_SIZE], max_size = sizeof dest);
+native DBR_GetGuildName(DiscordGuild:guild, dest[], max_size = sizeof dest);
+native DBR_GetGuildOwnerID(DiscordGuild:guild, dest[DISCORD_ID_SIZE], max_size = sizeof dest);
+native DBR_GetGuildDescription(DiscordGuild:guild, dest[], max_size = sizeof dest);
+native DBR_GetGuildIcon(DiscordGuild:guild, dest[], max_size = sizeof dest);
+native DBR_GetGuildIconURL(DiscordGuild:guild, dest[], max_size = sizeof dest, size = 256);
+native DBR_GetGuildBannerURL(DiscordGuild:guild, dest[], max_size = sizeof dest, size = 256);
+native DBR_GetGuildTotalMembers(DiscordGuild:guild, &count);
+native DBR_GetGuildRole(DiscordGuild:guild, offset, &DiscordRole:role);
+native DBR_GetGuildRoleCount(DiscordGuild:guild, &count);
+native DBR_GetGuildMember(DiscordGuild:guild, offset, &DiscordUser:user);
+// Number of members currently cached, see DBR_GetGuildTotalMembers.
+native DBR_GetGuildMemberCount(DiscordGuild:guild, &count);
+native DBR_GetGuildChannel(DiscordGuild:guild, offset, &DiscordChannel:channel);
+native DBR_GetGuildChannelCount(DiscordGuild:guild, &count);
+native DBR_GetAllGuilds(DiscordGuild:dest[], max_size = sizeof dest);
+native DBR_SetGuildName(DiscordGuild:guild, const name[]);
+// callback(DiscordChannel:channel, ...)
+native DBR_CreateGuildChannel(DiscordGuild:guild, const name[], DiscordChannelType:type, const callback[] = "", const format[] = "", {Float, _}:...);
 ```
 
-Guild and member offsets start at `0`. `DCC_GetAllGuilds` writes up to
-`max_size` handles and returns the number written. Member enumeration depends
-on the gateway member cache and can continue after `DCC_OnReady`.
+## Guild members
 
-`DCC_CreateGuildChannel` currently accepts `GUILD_TEXT`, `GUILD_VOICE`, and
-`GUILD_CATEGORY`. `DCC_GetCreatedGuildChannel` and
-`DCC_GetCreatedGuildRole` return temporary handles while their completion
-callbacks run.
+```pawn
+// callback(DiscordGuild:guild, DiscordUser:user, ...)
+native DBR_FetchGuildMember(DiscordGuild:guild, DiscordUser:user, const callback[], const format[] = "", {Float, _}:...);
+native DBR_GetGuildMemberNickname(DiscordGuild:guild, DiscordUser:user, dest[DISCORD_NICKNAME_SIZE], max_size = sizeof dest);
+native DBR_GetGuildMemberDisplayName(DiscordGuild:guild, DiscordUser:user, dest[], max_size = sizeof dest);
+native DBR_GetGuildMemberAvatarURL(DiscordGuild:guild, DiscordUser:user, dest[], max_size = sizeof dest, size = 256);
+native DBR_GetGuildMemberJoinedAt(DiscordGuild:guild, DiscordUser:user, dest[DISCORD_TIMESTAMP_SIZE], max_size = sizeof dest);
+native DBR_GetGuildMemberPremiumSince(DiscordGuild:guild, DiscordUser:user, dest[DISCORD_TIMESTAMP_SIZE], max_size = sizeof dest);
+// Seconds left in the member's timeout, 0 when not timed out.
+native DBR_GetGuildMemberTimeout(DiscordGuild:guild, DiscordUser:user, &seconds_left);
+native DBR_IsGuildMemberPending(DiscordGuild:guild, DiscordUser:user, &bool:is_pending);
+native DBR_IsGuildMemberMuted(DiscordGuild:guild, DiscordUser:user, &bool:is_muted);
+native DBR_IsGuildMemberDeafened(DiscordGuild:guild, DiscordUser:user, &bool:is_deafened);
+native DBR_GetGuildMemberVoiceChannel(DiscordGuild:guild, DiscordUser:user, &DiscordChannel:channel);
+native DBR_GetGuildMemberRole(DiscordGuild:guild, DiscordUser:user, offset, &DiscordRole:role);
+native DBR_GetGuildMemberRoleCount(DiscordGuild:guild, DiscordUser:user, &count);
+native DBR_HasGuildMemberRole(DiscordGuild:guild, DiscordUser:user, DiscordRole:role, &bool:has_role);
+native DBR_GetGuildMemberStatus(DiscordGuild:guild, DiscordUser:user, &DiscordUserPresenceStatus:status);
+
+native DBR_KickGuildMember(DiscordGuild:guild, DiscordUser:user, const reason[] = "");
+native DBR_BanGuildMember(DiscordGuild:guild, DiscordUser:user, const reason[] = "", delete_message_seconds = 0);
+native DBR_UnbanGuildMember(DiscordGuild:guild, DiscordUser:user, const reason[] = "");
+// An empty nickname resets it.
+native DBR_SetGuildMemberNickname(DiscordGuild:guild, DiscordUser:user, const nickname[], const reason[] = "");
+// Up to 28 days; 0 removes the timeout.
+native DBR_SetGuildMemberTimeout(DiscordGuild:guild, DiscordUser:user, seconds, const reason[] = "");
+native DBR_SetGuildMemberMute(DiscordGuild:guild, DiscordUser:user, bool:mute, const reason[] = "");
+native DBR_SetGuildMemberDeaf(DiscordGuild:guild, DiscordUser:user, bool:deaf, const reason[] = "");
+// DISCORD_INVALID_CHANNEL disconnects the member from voice.
+native DBR_SetGuildMemberVoiceChannel(DiscordGuild:guild, DiscordUser:user, DiscordChannel:channel, const reason[] = "");
+native DBR_AddGuildMemberRole(DiscordGuild:guild, DiscordUser:user, DiscordRole:role, const reason[] = "");
+native DBR_RemoveGuildMemberRole(DiscordGuild:guild, DiscordUser:user, DiscordRole:role, const reason[] = "");
+
+stock DBR_ClearGuildMemberNickname(DiscordGuild:guild, DiscordUser:user, const reason[] = "")
+{
+	return DBR_SetGuildMemberNickname(guild, user, "", reason);
+}
+
+stock DBR_RemoveGuildMemberTimeout(DiscordGuild:guild, DiscordUser:user, const reason[] = "")
+{
+	return DBR_SetGuildMemberTimeout(guild, user, 0, reason);
+}
+
+stock DBR_DisconnectGuildMemberVoice(DiscordGuild:guild, DiscordUser:user, const reason[] = "")
+{
+	return DBR_SetGuildMemberVoiceChannel(guild, user, DISCORD_INVALID_CHANNEL, reason);
+}
+```
+
+## Roles
+
+```pawn
+native DiscordRole:DBR_FindRoleByID(const role_id[]);
+native DiscordRole:DBR_FindRoleByName(DiscordGuild:guild, const role_name[]);
+// callback(DiscordRole:role, ...)
+native DBR_FetchRole(DiscordGuild:guild, DiscordRole:role, const callback[], const format[] = "", {Float, _}:...);
+native DBR_GetRoleID(DiscordRole:role, dest[DISCORD_ID_SIZE], max_size = sizeof dest);
+native DBR_GetRoleName(DiscordRole:role, dest[], max_size = sizeof dest);
+native DBR_GetRoleColour(DiscordRole:role, &colour);
+native DBR_GetRoleColor(DiscordRole:role, &color) = DBR_GetRoleColour;
+native DBR_GetRolePermissions(DiscordRole:role, &perm_high, &perm_low);
+native DBR_IsRoleHoist(DiscordRole:role, &bool:is_hoist);
+native DBR_GetRolePosition(DiscordRole:role, &position);
+native DBR_IsRoleMentionable(DiscordRole:role, &bool:is_mentionable);
+native DBR_IsRoleManaged(DiscordRole:role, &bool:is_managed);
+native DBR_SetGuildRolePosition(DiscordGuild:guild, DiscordRole:role, position);
+native DBR_SetGuildRoleName(DiscordGuild:guild, DiscordRole:role, const name[]);
+native DBR_SetGuildRolePermissions(DiscordGuild:guild, DiscordRole:role, perm_high, perm_low);
+native DBR_SetGuildRoleColour(DiscordGuild:guild, DiscordRole:role, colour);
+native DBR_SetGuildRoleColor(DiscordGuild:guild, DiscordRole:role, color) = DBR_SetGuildRoleColour;
+native DBR_SetGuildRoleHoist(DiscordGuild:guild, DiscordRole:role, bool:hoist);
+native DBR_SetGuildRoleMentionable(DiscordGuild:guild, DiscordRole:role, bool:mentionable);
+// callback(DiscordRole:role, ...)
+native DBR_CreateGuildRole(DiscordGuild:guild, const name[], const callback[] = "", const format[] = "", {Float, _}:...);
+native DBR_DeleteGuildRole(DiscordGuild:guild, DiscordRole:role);
+```

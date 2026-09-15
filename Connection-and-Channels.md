@@ -1,81 +1,115 @@
 # Connection and channels
 
-The `Discord*` declarations appear below. [DCC compatibility](DCC-Compatibility)
-maps them to the names from `samp-discord-connector`.
+A configured token connects the bot automatically. Token priority is
+`DISCORD_BOT_TOKEN` in the environment, then `discord_bot_token` in configuration,
+then the token passed to `DBR_ConnectBot`. A configured token takes precedence
+over a script's connection request.
 
-> **Documentation note:** This documentation was prepared with assistance from an LLM and manually reviewed. Native signatures and compatibility behavior are generated from the bridge source and legacy include; mistakes can still happen. If you find an error, please open an issue in the repository with the relevant page and suggested correction.
+Gateway intents select events to receive. Privileged intents also need to be
+enabled in the Discord Developer Portal. Channel slowmode is a Discord channel
+setting; it is separate from the bridge's [REST queue](Queues-and-Rate-Limits).
 
-## Discord* API
-
-```pawn
-native bool:ConnectDiscordBot(const token[], intents = 131071);
-native bool:IsDiscordConnected();
-
-native DiscordChannel:FindDiscordChannelByID(const channel_id[]);
-native DiscordChannel:FindDiscordChannelByName(const channel_name[]);
-native DiscordChannel:FindDiscordConfiguredChannel();
-
-native GetDiscordChannelID(DiscordChannel:channel, dest[DISCORD_ID_SIZE], max_size = sizeof dest);
-native GetDiscordChannelType(DiscordChannel:channel, &DiscordChannelType:type);
-native GetDiscordChannelGuild(DiscordChannel:channel, &DiscordGuild:guild);
-native GetDiscordChannelName(DiscordChannel:channel, dest[], max_size = sizeof dest);
-native GetDiscordChannelTopic(DiscordChannel:channel, dest[], max_size = sizeof dest);
-native GetDiscordChannelPosition(DiscordChannel:channel, &position);
-native IsDiscordChannelNsfw(DiscordChannel:channel, &bool:is_nsfw);
-native GetDiscordChannelParentCategory(DiscordChannel:channel, &DiscordChannel:category);
-native SendDiscordChannelMessage(DiscordChannel:channel, const message[], const callback[] = "", const format[] = "", {Float, _}:...);
-native SetDiscordChannelName(DiscordChannel:channel, const name[]);
-native SetDiscordChannelTopic(DiscordChannel:channel, const topic[]);
-native SetDiscordChannelPosition(DiscordChannel:channel, position);
-native SetDiscordChannelNsfw(DiscordChannel:channel, bool:is_nsfw);
-native SetDiscordChannelParentCategory(DiscordChannel:channel, DiscordChannel:parent_category);
-native DeleteDiscordChannel(DiscordChannel:channel);
-```
-
-`ConnectDiscordBot` starts the gateway connection with the supplied bot token
-and intent mask. The default intent mask is `131071`. `IsDiscordConnected`
-reports the current gateway state.
-
-`FindDiscordChannelByID` validates a Discord snowflake and creates a stable
-local handle. The gateway can hydrate the channel after the lookup returns.
-`FindDiscordChannelByName` searches the gateway cache.
-
-`FindDiscordConfiguredChannel` reads `discord.channel_id` or its
-`DCC_CHANNEL_ID` environment override. It falls back to the configured channel
-name. The lookup does not perform a REST request.
-
-Channel mutation natives queue REST requests. A return value of `1` means the
-bridge accepted the work. Discord can complete the request later.
-`SendDiscordChannelMessage` accepts the same callback and format arguments as
-its DCC compatibility name.
-
-## Legacy DCC forms
-
-These declarations preserve the older DCC API. The project-facing
-`Discord*` forms appear above.
+Channel mutation natives enqueue requests. Use callbacks and server logs to
+check completion or failure.
+## Connection
 
 ```pawn
-native DCC_Channel:DCC_FindChannelByName(const channel_name[]);
-native DCC_Channel:DCC_FindChannelById(const channel_id[]);
+// Gateway intents choose which events Discord sends to the bot.  Combine them
+// with |, for example DISCORD_INTENT_GUILDS | DISCORD_INTENT_GUILD_MESSAGES.
+// Intents marked [privileged] must also be enabled in the Discord Developer
+// Portal (Bot tab > Privileged Gateway Intents), otherwise Discord refuses the
+// connection.
+enum DiscordIntent (<<= 1)
+{
+	DISCORD_INTENT_GUILDS = 1,                  // servers, channels and roles (needed by almost everything)
+	DISCORD_INTENT_GUILD_MEMBERS,               // [privileged] member list, joins, leaves and updates
+	DISCORD_INTENT_GUILD_MODERATION,            // bans and audit log entries
+	DISCORD_INTENT_GUILD_EXPRESSIONS,           // emojis, stickers and soundboard sounds
+	DISCORD_INTENT_GUILD_INTEGRATIONS,          // integration updates
+	DISCORD_INTENT_GUILD_WEBHOOKS,              // webhook updates
+	DISCORD_INTENT_GUILD_INVITES,               // invite creation and deletion
+	DISCORD_INTENT_GUILD_VOICE_STATES,          // voice channel joins, leaves and moves
+	DISCORD_INTENT_GUILD_PRESENCES,             // [privileged] online status and activities
+	DISCORD_INTENT_GUILD_MESSAGES,              // messages sent in servers
+	DISCORD_INTENT_GUILD_MESSAGE_REACTIONS,     // reactions in servers
+	DISCORD_INTENT_GUILD_MESSAGE_TYPING,        // typing indicators in servers
+	DISCORD_INTENT_DIRECT_MESSAGES,             // direct messages to the bot
+	DISCORD_INTENT_DIRECT_MESSAGE_REACTIONS,    // reactions in direct messages
+	DISCORD_INTENT_DIRECT_MESSAGE_TYPING,       // typing indicators in direct messages
+	DISCORD_INTENT_MESSAGE_CONTENT,             // [privileged] text, embeds and attachments of messages
+	DISCORD_INTENT_GUILD_SCHEDULED_EVENTS,      // scheduled events
+	DISCORD_INTENT_AUTOMOD_CONFIG = 1048576,    // AutoMod rule changes
+	DISCORD_INTENT_AUTOMOD_EXECUTION,           // AutoMod actions
+	DISCORD_INTENT_GUILD_MESSAGE_POLLS = 16777216, // poll votes in servers
+	DISCORD_INTENT_DIRECT_MESSAGE_POLLS         // poll votes in direct messages
+};
 
-native DCC_GetChannelId(DCC_Channel:channel, dest[DCC_ID_SIZE], max_size = sizeof dest);
-native DCC_GetChannelType(DCC_Channel:channel, &DCC_ChannelType:type);
-native DCC_GetChannelGuild(DCC_Channel:channel, &DCC_Guild:guild);
-native DCC_GetChannelName(DCC_Channel:channel, dest[], max_size = sizeof dest);
-native DCC_GetChannelTopic(DCC_Channel:channel, dest[], max_size = sizeof dest);
-native DCC_GetChannelPosition(DCC_Channel:channel, &position);
-native DCC_IsChannelNsfw(DCC_Channel:channel, &bool:is_nsfw);
-native DCC_GetChannelParentCategory(DCC_Channel:channel, &DCC_Channel:category);
+// No events at all.  Slash commands, buttons and modals still work.
+#define DISCORD_INTENTS_NONE (DiscordIntent:0)
+// The three intents that must be enabled in the Developer Portal.
+#define DISCORD_INTENTS_PRIVILEGED (DISCORD_INTENT_GUILD_MEMBERS | DISCORD_INTENT_GUILD_PRESENCES | DISCORD_INTENT_MESSAGE_CONTENT)
+// Every intent.  Requires the three privileged intents in the Developer Portal.
+#define DISCORD_INTENTS_ALL (DiscordIntent:53608447)
+// Every intent that works without touching the Developer Portal.
+#define DISCORD_INTENTS_DEFAULT (DiscordIntent:53575421)
 
-native DCC_SendChannelMessage(DCC_Channel:channel, const message[], const callback[] = "", const format[] = "", {Float, _}:...);
-native DCC_SetChannelName(DCC_Channel:channel, const name[]);
-native DCC_SetChannelTopic(DCC_Channel:channel, const topic[]);
-native DCC_SetChannelPosition(DCC_Channel:channel, position);
-native DCC_SetChannelNsfw(DCC_Channel:channel, bool:is_nsfw);
-native DCC_SetChannelParentCategory(DCC_Channel:channel, DCC_Channel:parent_category);
-native DCC_DeleteChannel(DCC_Channel:channel);
+// Connects the bot from the gamemode.  A token set outside the script (the
+// DISCORD_BOT_TOKEN environment variable or discord_bot_token in config.json /
+// server.cfg) takes priority: the bot then connects by itself and this call is
+// ignored with a warning.  Priority: environment variable > config > gamemode.
+native bool:DBR_ConnectBot(const token[], DiscordIntent:intents = DISCORD_INTENTS_ALL);
+native bool:DBR_IsConnected();
+// Shuts the bot down: it goes offline on Discord right away and
+// DBR_OnDisconnected is called if it was connected.  Safe in OnGameModeExit.
+// Called inside a Discord callback (DBR_OnCommand, DBR_OnButton...), it
+// happens when that callback returns.  Commands, handlers and handles are
+// kept; DBR_ConnectBot reconnects and publishes the commands again.
+// Returns 0 when no bot is running.
+native DBR_DisconnectBot();
+
+// Debug mode prints informational messages, such as application commands being
+// published.  It is off by default; warnings and errors are always printed.
+native DBR_SetDebugMode(bool:enabled);
+native bool:DBR_IsDebugMode();
+
+// How the script's strings are encoded.  ANSI (Windows-1252, the default)
+// suits SA-MP and open.mp gamemodes with accents: text sent to Discord is
+// converted to UTF-8, and text received from Discord is converted back, with
+// characters Windows-1252 lacks (such as emojis) becoming '?'.  Choose UTF-8
+// when the script's strings are UTF-8.
+enum DiscordTextEncoding
+{
+	DISCORD_ENCODING_ANSI = 0,
+	DISCORD_ENCODING_UTF8 = 1
+};
+
+native DBR_SetTextEncoding(DiscordTextEncoding:encoding);
+native DiscordTextEncoding:DBR_GetTextEncoding();
 ```
 
-`DCC_CreateGuildChannel` accepts guild text, guild voice, and guild category
-types. See [Users, guilds, and roles](Users-Guilds-Roles) for that native and
-its completion handle.
+## Channels
+
+```pawn
+native DiscordChannel:DBR_FindChannelByID(const channel_id[]);
+native DiscordChannel:DBR_FindChannelByName(const channel_name[]);
+native DiscordChannel:DBR_FindConfiguredChannel();
+native DBR_FetchChannel(DiscordChannel:channel, const callback[], const format[] = "", {Float, _}:...);
+native DBR_GetChannelID(DiscordChannel:channel, dest[DISCORD_ID_SIZE], max_size = sizeof dest);
+native DBR_GetChannelType(DiscordChannel:channel, &DiscordChannelType:type);
+native DBR_GetChannelGuild(DiscordChannel:channel, &DiscordGuild:guild);
+native DBR_GetChannelName(DiscordChannel:channel, dest[], max_size = sizeof dest);
+native DBR_GetChannelTopic(DiscordChannel:channel, dest[], max_size = sizeof dest);
+native DBR_GetChannelPosition(DiscordChannel:channel, &position);
+native DBR_IsChannelNsfw(DiscordChannel:channel, &bool:is_nsfw);
+native DBR_GetChannelParentCategory(DiscordChannel:channel, &DiscordChannel:category);
+native DBR_GetChannelSlowmode(DiscordChannel:channel, &seconds);
+native DBR_SendChannelMessage(DiscordChannel:channel, const message[], const callback[] = "", const format[] = "", {Float, _}:...);
+native DBR_SetChannelName(DiscordChannel:channel, const name[]);
+native DBR_SetChannelTopic(DiscordChannel:channel, const topic[]);
+native DBR_SetChannelPosition(DiscordChannel:channel, position);
+native DBR_SetChannelNsfw(DiscordChannel:channel, bool:is_nsfw);
+native DBR_SetChannelParentCategory(DiscordChannel:channel, DiscordChannel:parent_category);
+native DBR_SetChannelSlowmode(DiscordChannel:channel, seconds);
+native DBR_DeleteChannel(DiscordChannel:channel);
+native DBR_TriggerBotTypingIndicator(DiscordChannel:channel);
+```
